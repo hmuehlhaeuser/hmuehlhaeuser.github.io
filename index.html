@@ -1,39 +1,73 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
-  <title>Flugdaten</title>
-  <style>
-    * { box-sizing: border-box; }
-    html, body { margin: 0; min-height: 100%; }
-    body {
-      min-height: 100vh; background: #000; color: #fff;
-      font-family: Arial, Helvetica, sans-serif;
-      display: flex; align-items: center; justify-content: center; padding: 22px;
-    }
-    main {
-      width: min(100%, 560px); display: flex; flex-direction: column;
-      align-items: center; gap: 18px; text-align: center;
-    }
-    img { display: block; width: min(100%, 500px); height: auto; object-fit: contain; }
-    p { max-width: 470px; margin: 0; font-size: clamp(18px, 4.5vw, 24px); line-height: 1.4; font-weight: 600; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Flugdaten</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{min-height:100vh;min-height:100svh;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif;display:flex;align-items:center;justify-content:center;padding:32px 20px}
+main{width:min(100%,560px);text-align:center}
+#before,#after{display:flex;flex-direction:column;align-items:center;gap:32px;width:100%}
+img{display:block;width:min(100%,500px);height:auto;object-fit:contain}
+p{max-width:470px;margin:0;font-size:clamp(17px,4.5vw,22px);line-height:1.55;font-weight:600}
+.countdown{width:100%;margin-top:8px;padding:20px 12px 16px;border:1px solid #353535;border-radius:12px;background:#141414}
+.units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.unit strong{position:relative;display:block;padding:14px 0;border:1px solid #393939;border-radius:5px;background:linear-gradient(#252525 49%,#101010 49%,#101010 51%,#202020 51%);color:#ffd45a;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:clamp(25px,8vw,48px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.06em}
+.unit span{display:block;margin-top:12px;font-size:clamp(9px,2.6vw,11px);color:#bcbcbc;text-transform:uppercase;letter-spacing:.07em}
+.hidden{display:none!important}
+video{display:block;width:100%;max-height:75vh;background:#111;border-radius:12px;object-fit:contain}
+.play{display:grid;place-items:center;gap:12px;width:100%;min-height:200px;border:1px solid #454545;border-radius:12px;background:#141414;color:#ffd45a;font:600 16px Arial,sans-serif;cursor:pointer;padding:32px}
+.play svg{width:48px;height:48px}.play:focus-visible{outline:2px solid #ffd45a;outline-offset:4px}
+#status{font-size:15px;color:#bbb;font-weight:400}
+</style>
 </head>
 <body>
-  <main id="content">
-    <img src="./grafik.webp" alt="Hochgeladenes Bild">
-    <p>Fehlercode 404 – Flugdaten können aktuell noch nicht angezeigt werden. Versuchen Sie es später erneut.</p>
-  </main>
-  <script>
-    // Deutsche Ortszeit. Der neue Inhalt ab dem 26.12.2026 wird später ergänzt.
-    const today = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit"
-    }).format(new Date());
-    if (today >= "2026-12-26") {
-      // Platzhalter für den Inhalt ab dem 26.12.
-    }
-  </script>
+<main>
+<section id="before">
+<img src="./grafik.webp" alt="Flugdaten">
+<p>Fehlercode 404 – Flugdaten können aktuell noch nicht angezeigt werden. Versuchen Sie es später erneut.</p>
+<div class="countdown" role="timer" aria-label="Countdown">
+<div class="units">
+<div class="unit"><strong id="days">00</strong><span>Tage</span></div>
+<div class="unit"><strong id="hours">00</strong><span>Stunden</span></div>
+<div class="unit"><strong id="minutes">00</strong><span>Minuten</span></div>
+<div class="unit"><strong id="seconds">00</strong><span>Sekunden</span></div>
+</div></div>
+</section>
+<section id="after" class="hidden">
+<p>Ihre Flugdaten stehen jetzt bereit.</p>
+<button id="play" class="play" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19 13 L35 24 L19 35 Z" fill="currentColor"/></svg>Video abspielen</button>
+<video id="video" class="hidden" controls playsinline preload="none" aria-label="Video mit den Flugdaten"></video>
+<p id="status" class="hidden" role="status">Das Video konnte nicht geladen werden. Bitte versuchen Sie es erneut.</p>
+</section>
+</main>
+<script>
+const releaseTime = new Date('2026-12-21T15:15:00+01:00').getTime();
+const before = document.getElementById('before');
+const after = document.getElementById('after');
+const video = document.getElementById('video');
+const play = document.getElementById('play');
+const status = document.getElementById('status');
+let timer;
+function updatePage(){
+ const remaining = releaseTime - Date.now();
+ if(remaining <= 0){before.classList.add('hidden');after.classList.remove('hidden');clearInterval(timer);return;}
+ const total = Math.ceil(remaining/1000);
+ const values = {days:Math.floor(total/86400),hours:Math.floor(total%86400/3600),minutes:Math.floor(total%3600/60),seconds:total%60};
+ for(const [id,value] of Object.entries(values)) document.getElementById(id).textContent=String(value).padStart(2,'0');
+}
+function showError(){video.classList.add('hidden');play.classList.remove('hidden');status.classList.remove('hidden');}
+play.addEventListener('click',()=>{
+ if(Date.now()<releaseTime)return;
+ status.classList.add('hidden');play.classList.add('hidden');video.classList.remove('hidden');
+ video.src='./video.mp4';
+ video.play().catch(()=>{if(video.error)showError();});
+});
+video.addEventListener('error',showError);
+timer=setInterval(updatePage,1000);updatePage();
+document.addEventListener('visibilitychange',updatePage);
+</script>
 </body>
 </html>
