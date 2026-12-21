@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>Flugdaten</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      min-height: 100vh; background: #000; color: #fff;
+      font-family: Arial, Helvetica, sans-serif;
+      display: flex; align-items: center; justify-content: center; padding: 22px;
+    }
+    main {
+      width: min(100%, 560px); display: flex; flex-direction: column;
+      align-items: center; gap: 18px; text-align: center;
+    }
+    img { display: block; width: min(100%, 500px); height: auto; object-fit: contain; }
+    p { max-width: 470px; margin: 0; font-size: clamp(18px, 4.5vw, 24px); line-height: 1.4; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main id="content">
+    <img src="assets/grafik.webp" alt="Hochgeladenes Bild">
+    <p>Fehlercode 404 – Flugdaten können aktuell noch nicht angezeigt werden. Versuchen Sie es später erneut.</p>
+  </main>
+  <script>
+    // Deutsche Ortszeit. Der neue Inhalt ab dem 26.12.2026 wird später ergänzt.
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(new Date());
+    if (today >= "2026-12-26") {
+      // Platzhalter für den Inhalt ab dem 26.12.
+    }
+  </script>
+</body>
+</html>
